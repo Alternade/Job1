@@ -1,0 +1,34 @@
+# Render Blueprint: one service hosts the website, the API and the background job search.
+services:
+  - type: web
+    name: jobmatch
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./
+    plan: starter            # needs a paid plan for the persistent disk and always-on search
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: jobmatch-data
+      mountPath: /data
+      sizeGB: 5              # database + uploaded resumes
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: DISCOVER_MINUTES
+        value: "60"
+      # Optional: add company career boards and more sources (comma-separated names)
+      - key: GH_BOARDS
+        value: temporaltechnologies
+      - key: ASHBY_BOARDS
+        value: temporal
+      - key: WORKABLE_BOARDS
+        value: weekday-1
+      - key: LEVER_BOARDS
+        value: ""
+      - key: WORKDAY_BOARDS
+        value: ""
+      - key: ADZUNA_ID
+        sync: false
+      - key: ADZUNA_KEY
+        sync: false
